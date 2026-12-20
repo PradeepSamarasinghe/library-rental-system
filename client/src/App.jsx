@@ -1,6 +1,8 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import BooksPage from './pages/BooksPage';
@@ -80,10 +82,11 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="paper-grain" aria-hidden="true" />
-        <Routes>
-          <Route path="/" element={<Stage1HomePlaceholder />} />
-          <Route path="/books" element={<BooksPage />} />
+        <CartProvider>
+          <div className="paper-grain" aria-hidden="true" />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/books" element={<BooksPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
@@ -95,6 +98,7 @@ export default function App() {
             }
           />
         </Routes>
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   );
