@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api, setUnauthorizedHandler } from '../api/client';
 
 const AUTH_STORAGE_KEY = 'auth';
+const GUEST_CART_KEY = 'guestCart';
 
 const AuthContext = createContext(null);
 
@@ -42,6 +43,26 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, [logout, navigate]);
 
+  const mergeGuestCart = useCallback(async (token) => {
+    try {
+      const raw = localStorage.getItem(GUEST_CART_KEY);
+      if (!raw) return;
+      const guestItems = JSON.parse(raw);
+      if (!Array.isArray(guestItems) || guestItems.length === 0) return;
+
+      const res = await api('/api/cart/merge', {
+        method: 'POST',
+        body: { items: guestItems },
+        token,
+      });
+
+      localStorage.removeItem(GUEST_CART_KEY);
+      window.dispatchEvent(new CustomEvent('cart:merged', { detail: res }));
+    } catch {
+      // Keep guestCart in localStorage on failure so nothing is lost
+    }
+  }, []);
+
   const login = useCallback(
     async (email, password) => {
       const data = await api('/api/auth/login', {
@@ -50,9 +71,10 @@ export function AuthProvider({ children }) {
         token: null,
       });
       saveAuth({ token: data.token, user: data.user });
+      await mergeGuestCart(data.token);
       return data;
     },
-    [saveAuth]
+    [saveAuth, mergeGuestCart]
   );
 
   const register = useCallback(
@@ -63,9 +85,10 @@ export function AuthProvider({ children }) {
         token: null,
       });
       saveAuth({ token: data.token, user: data.user });
+      await mergeGuestCart(data.token);
       return data;
     },
-    [saveAuth]
+    [saveAuth, mergeGuestCart]
   );
 
   return (
