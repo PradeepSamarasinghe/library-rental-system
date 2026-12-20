@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import BooksPage from './pages/BooksPage';
 import { LIBRARY_NAME, LIBRARY_TAG } from './constants';
 
 function Stage1HomePlaceholder() {
@@ -17,6 +18,9 @@ function Stage1HomePlaceholder() {
           <span className="lbl">{LIBRARY_TAG}</span>
         </Link>
         <nav className="plain-nav" aria-label="Primary">
+          <Link to="/books" className="lbl">
+            Books
+          </Link>
           <Link to="/orders" className="lbl">
             Orders
           </Link>
@@ -79,6 +83,7 @@ export default function App() {
         <div className="paper-grain" aria-hidden="true" />
         <Routes>
           <Route path="/" element={<Stage1HomePlaceholder />} />
+          <Route path="/books" element={<BooksPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
