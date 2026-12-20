@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -7,6 +7,7 @@ import BooksPage from './pages/BooksPage';
 import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrdersPage from './pages/OrdersPage';
+import AdminNewBookPage from './pages/AdminNewBookPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { LIBRARY_NAME, LIBRARY_TAG } from './constants';
@@ -109,8 +110,30 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/admin/books/new"
+              element={
+                <ProtectedRoute>
+                  <AdminNewBookPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route
+              path="*"
+              element={
+                <div className="plain-page">
+                  <main className="plain-main">
+                    <h1 className="plain-title">Page not found</h1>
+                    <p className="form-muted">The page you requested does not exist.</p>
+                    <Link to="/" className="box" style={{ marginTop: 12 }}>
+                      Back to home
+                    </Link>
+                  </main>
+                </div>
+              }
+            />
           </Routes>
         </CartProvider>
       </AuthProvider>
