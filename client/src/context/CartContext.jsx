@@ -25,6 +25,7 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [totalFee, setTotalFee] = useState(0);
+  const [mergeSkipped, setMergeSkipped] = useState([]);
 
   const syncGuestSummary = useCallback((guestItems) => {
     setItems(guestItems);
@@ -51,6 +52,23 @@ export function CartProvider({ children }) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    function onMerged(e) {
+      const res = e.detail || {};
+      const cart = res.cart || { items: [], totalItems: 0, totalFee: 0 };
+      setItems(cart.items || []);
+      setTotalItems(cart.totalItems || 0);
+      setTotalFee(cart.totalFee || 0);
+      setMergeSkipped(Array.isArray(res.skipped) ? res.skipped : []);
+    }
+    window.addEventListener('cart:merged', onMerged);
+    return () => window.removeEventListener('cart:merged', onMerged);
+  }, []);
+
+  const clearMergeSkipped = useCallback(() => {
+    setMergeSkipped([]);
+  }, []);
 
   const addItem = useCallback(
     async (bookId, format, quantity = 1) => {
@@ -153,6 +171,8 @@ export function CartProvider({ children }) {
         items,
         totalItems,
         totalFee,
+        mergeSkipped,
+        clearMergeSkipped,
         addItem,
         updateItem,
         removeItem,
