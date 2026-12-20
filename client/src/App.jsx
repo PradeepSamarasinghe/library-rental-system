@@ -1,13 +1,14 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
+import BooksPage from './pages/BooksPage';
+import CartPage from './pages/CartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import OrdersPage from './pages/OrdersPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import BooksPage from './pages/BooksPage';
-import BookDetailPage from './pages/BookDetailPage';
-import CartPage from './pages/CartPage';
 import { LIBRARY_NAME, LIBRARY_TAG } from './constants';
 
 function Stage1HomePlaceholder() {
@@ -80,6 +81,7 @@ function ProtectedOrdersPlaceholder() {
   );
 }
 
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -89,19 +91,27 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/books" element={<BooksPage />} />
-            <Route path="/books/:id" element={<BookDetailPage />} />
+
             <Route path="/cart" element={<CartPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route
-            path="/orders"
-            element={
-              <ProtectedRoute>
-                <ProtectedOrdersPlaceholder />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
+            <Route
+              path="/checkout"
+              element={
+                <ProtectedRoute>
+                  <CheckoutPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/orders"
+              element={
+                <ProtectedRoute>
+                  <OrdersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Routes>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
